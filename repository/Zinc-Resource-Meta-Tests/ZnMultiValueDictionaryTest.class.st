@@ -5,6 +5,54 @@ Class {
 	#package : 'Zinc-Resource-Meta-Tests'
 }
 
+{ #category : 'tests' }
+ZnMultiValueDictionaryTest >> testComparingDifferent [
+	| one two |
+	one := ZnMultiValueDictionary new.
+	one at: 'foo' put: 1; at: 'bar' put: 2.
+	self deny: one equals: ZnMultiValueDictionary new.
+	self deny: one equals: nil.
+	"different value"
+	two := ZnMultiValueDictionary new.
+	two at: 'foo' put: 1; at: 'bar' put: 3.
+	self deny: one equals: two.
+	self deny: two equals: one.
+	"different key, also when its value is nil"
+	two := ZnMultiValueDictionary new.
+	two at: 'foo' put: 1; at: 'baz' put: nil.
+	self deny: one equals: two.
+	self deny: two equals: one.
+	"missing key"
+	two := ZnMultiValueDictionary new.
+	two at: 'foo' put: 1.
+	self deny: one equals: two.
+	self deny: two equals: one
+]
+
+{ #category : 'tests' }
+ZnMultiValueDictionaryTest >> testComparingIgnoresKeyOrder [
+	| one two |
+	one := ZnMultiValueDictionary new.
+	one at: 'foo' add: 1; at: 'bar' add: 2; at: 'foo' add: 3.
+	two := ZnMultiValueDictionary new.
+	two at: 'bar' add: 2; at: 'foo' add: 1; at: 'foo' add: 3.
+	self assert: one equals: one.
+	self assert: one equals: two.
+	self assert: two equals: one.
+	self assert: one hash equals: two hash
+]
+
+{ #category : 'tests' }
+ZnMultiValueDictionaryTest >> testComparingMultiValuesConsidersValueOrder [
+	| one two |
+	one := ZnMultiValueDictionary new.
+	one at: 'foo' add: 1; at: 'foo' add: 2.
+	two := ZnMultiValueDictionary new.
+	two at: 'foo' add: 2; at: 'foo' add: 1.
+	self deny: one equals: two.
+	self deny: two equals: one
+]
+
 { #category : 'testing' }
 ZnMultiValueDictionaryTest >> testDynamicLimit [
 	ZnMaximumNumberOfDictionaryEntries
